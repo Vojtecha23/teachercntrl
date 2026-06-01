@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Control | Hodnocení Učitelů</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #e50000;
+            --primary-hover: #ff3333;
+            --dark-color: #080808;
+            --light-color: #1a1a1a;
+            --text-color: #b3b3b3;
+            --title-color: #ffffff;
+            --gray-color: #777777;
+            --gold-color: #ffd700;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --border-color: #2a2a2a;
+            --shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+            --glow: 0 0 10px rgba(229, 0, 0, 0.4);
+            --transition: all 0.3s ease;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        body {
+            background: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Vlastní posuvník */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-color); }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary-color); }
+
+        nav {
+            background-color: var(--dark-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.8);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--title-color);
+            text-decoration: none;
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .logo-hexagon {
+            width: 40px;
+            height: 45px;
+            background-color: var(--primary-color);
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: 900;
+            font-size: 24px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 10px;
+        }
+
+        .nav-links a {
+            color: var(--gray-color);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            padding: 8px 16px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background-color: rgba(229, 0, 0, 0.1);
+            color: var(--primary-color);
+        }
+
+        .nav-links a.active {
+            border-bottom: 2px solid var(--primary-color);
+            border-radius: 8px 8px 0 0;
+        }
+
+        .hamburger {
+            display: none;
+            color: var(--text-color);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        main {
+            flex: 1;
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .view-section {
+            display: none;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        .page-header h1 {
+            color: var(--title-color);
+            font-size: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: var(--primary-color);
+            opacity: 0.8;
+        }
+
+        .clickable-card {
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .clickable-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+            box-shadow: var(--glow);
+        }
+
+        .clickable-card .card-action {
+            margin-top: auto;
+            text-align: right;
+            color: var(--primary-color);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding-top: 1rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--title-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .teacher-list { display: flex; flex-direction: column; gap: 1rem; }
+
+        .teacher-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1rem;
+            background: var(--light-color);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: var(--transition);
+        }
+
+        .teacher-item:hover {
+            border-color: var(--primary-color);
+            background: #252525;
+        }
+
+        .teacher-info { display: flex; align-items: center; gap: 15px; }
+
+        .teacher-avatar {
+            width: 50px; height: 50px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+            color: var(--title-color);
+            border: 1px solid var(--border-color);
+            display: flex; justify-content: center; align-items: center;
+            font-size: 1.2rem; font-weight: 700;
+        }
+
+        .teacher-name { font-weight: 600; font-size: 1.1rem; color: var(--title-color); }
+        .teacher-subject { font-size: 0.85rem; color: var(--gray-color); }
+        .rating-stars { color: var(--gold-color); font-size: 1.1rem; }
+        .rating-score { font-weight: 700; margin-left: 5px; color: var(--title-color); }
+
+        .form-group { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+        
+        select, textarea, input {
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            background-color: var(--dark-color);
+            color: var(--text-color);
+            border-radius: 8px;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+        
+        select:focus, textarea:focus, input:focus {
+            outline: none; border-color: var(--primary-color); box-shadow: var(--glow);
+        }
+
+        textarea { resize: vertical; min-height: 120px; }
+
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        }
+
+        .btn:hover { background-color: var(--primary-hover); transform: translateY(-2px); }
+        .btn-outline { background: transparent; border: 1px solid var(--primary-color); color: var(--primary-color); }
+        .btn-outline:hover { background: rgba(229,0,0,0.1); }
+
+        .chat-app {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            height: 600px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .chat-sidebar {
+            background: var(--dark-color);
+            border-right: 1px solid var(--border-color);
+            padding: 1rem;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+
+        .chat-channel {
+            padding: 10px; border-radius: 8px; cursor: pointer; color: var(--gray-color);
+            display: flex; align-items: center; gap: 10px; transition: var(--transition);
+        }
+        .chat-channel:hover, .chat-channel.active {
+            background: rgba(229,0,0,0.1); color: var(--primary-color); font-weight: 600;
+        }
+
+        .chat-main { display: flex; flex-direction: column; }
+        
+        .chat-header {
+            padding: 1rem; border-bottom: 1px solid var(--border-color);
+            background: var(--card-bg); font-weight: 600; color: var(--title-color);
+        }
+
+        .chat-messages {
+            flex: 1; padding: 1.5rem; overflow-y: auto;
+            background-color: var(--bg-color);
+            display: flex; flex-direction: column; gap: 15px;
+        }
+
+        .message {
+            background: var(--light-color); color: var(--text-color);
+            padding: 12px 16px; border-radius: 12px; border-bottom-left-radius: 0;
+            max-width: 70%; border: 1px solid var(--border-color); align-self: flex-start;
+        }
+
+        .message.own {
+            background: rgba(229,0,0,0.1); border-color: rgba(229,0,0,0.3);
+            align-self: flex-end; border-radius: 12px; border-bottom-right-radius: 0;
+        }
+
+        .message-author { font-size: 0.75rem; color: var(--gray-color); margin-bottom: 4px; font-weight: 600; }
+        
+        .chat-input-area {
+            padding: 1rem; background: var(--card-bg); border-top: 1px solid var(--border-color);
+            display: flex; gap: 10px; align-items: center;
+        }
+
+        .chat-input-area input { flex: 1; border-radius: 20px; padding: 12px 20px; }
+        .icon-btn {
+            background: none; border: none; color: var(--gray-color); font-size: 1.2rem;
+            cursor: pointer; padding: 10px; transition: var(--transition); border-radius: 50%;
+        }
+        .icon-btn:hover { color: var(--primary-color); background: rgba(229,0,0,0.1); }
+
+        .voting-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;
+        }
+        .voting-category {
+            background: var(--light-color); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color);
+        }
+        .voting-category h3 { color: var(--primary-color); margin-bottom: 1rem; font-size: 1.1rem; }
+
+        .rules-content {
+            background: var(--card-bg); padding: 3rem; border-radius: 12px; border: 1px solid var(--border-color);
+            max-width: 800px; margin: 0 auto;
+        }
+        .rules-list { margin: 2rem 0; list-style: none; }
+        .rules-list li {
+            margin-bottom: 1.5rem; padding: 1.5rem; background: var(--light-color);
+            border-radius: 8px; border-left: 4px solid var(--primary-color);
+        }
+        .rules-list h3 { color: var(--title-color); margin-bottom: 5px; }
+
+        /* Hvězdičky input */
+        .star-rating-input { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 5px; }
+        .star-rating-input input { display: none; }
+        .star-rating-input label { cursor: pointer; font-size: 2rem; color: #444; transition: color 0.2s; }
+        .star-rating-input label:hover, .star-rating-input label:hover ~ label, .star-rating-input input:checked ~ label {
+            color: var(--gold-color);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark-color); color: var(--gray-color);
+            border-top: 1px solid var(--border-color); text-align: center;
+            padding: 2rem; margin-top: auto;
+        }
+
+        .overlay-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-color); z-index: 9999;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+        
+        .overlay-screen.hidden {
+            opacity: 0; visibility: hidden;
+        }
+
+        .auth-screen { z-index: 9998; }
+
+        .pulse-logo {
+            transform: scale(2);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1.5); box-shadow: 0 0 0 0 rgba(229, 0, 0, 0.7); }
+            70% { transform: scale(1.8); box-shadow: 0 0 30px 15px rgba(229, 0, 0, 0); }
+            100% { transform: scale(1.5); box-shadow: 0 0 0 0 rgba(229, 0, 0, 0); }
+        }
+
+        .auth-card {
+            background: var(--card-bg); padding: 3rem; border-radius: 12px;
+            border: 1px solid var(--border-color); box-shadow: var(--shadow);
+            width: 90%; max-width: 400px; text-align: center;
+            animation: slideUp 0.5s ease forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-input {
+            width: 100%; padding: 14px; margin: 20px 0; border: 1px solid var(--border-color);
+            background: var(--dark-color); color: var(--text-color); border-radius: 8px;
+            font-size: 1rem; transition: var(--transition);
+        }
+        .auth-input:focus { border-color: var(--primary-color); outline: none; box-shadow: var(--glow); }
+        
+        .user-badge {
+            display: flex; align-items: center; gap: 10px; background: var(--bg-color);
+            padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border-color);
+            font-size: 0.9rem; font-weight: 600; color: var(--text-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none; flex-direction: column; position: absolute;
+                top: 70px; left: 0; width: 100%; background: var(--dark-color);
+                border-bottom: 1px solid var(--border-color); padding: 1rem;
+            }
+            .nav-links.show { display: flex; }
+            .hamburger { display: block; }
+            .chat-app { grid-template-columns: 1fr; }
+            .chat-sidebar { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="overlay-screen">
+        <div class="logo-hexagon pulse-logo">T</div>
+        <h2 style="margin-top: 40px; color: var(--title-color); letter-spacing: 2px;">TEACHER CONTROL</h2>
+        <p style="color: var(--gray-color); margin-top: 10px; font-size: 0.9rem;">Načítání anonymní sítě SPŠ Trutnov...</p>
+    </div>
+
+    <!-- Auth / Registration Screen -->
+    <div id="auth-screen" class="overlay-screen auth-screen">
+        <div class="auth-card">
+            <div class="logo-hexagon" style="margin: 0 auto 20px auto; width: 60px; height: 65px; font-size: 32px;">T</div>
+            <h2 style="color: var(--title-color); margin-bottom: 10px;">Vstup do portálu</h2>
+            <p style="color: var(--gray-color); font-size: 0.9rem; margin-bottom: 20px;">Zvol si přezdívku nebo pokračuj zcela anonymně.</p>
+            
+            <input type="text" id="username-input" class="auth-input" placeholder="Tvoje přezdívka..." onkeypress="if(event.key === 'Enter') loginCustom()">
+            
+            <button class="btn" style="width: 100%; margin-bottom: 10px;" onclick="loginCustom()"><i class="fas fa-sign-in-alt"></i> Vstoupit se jménem</button>
+            <div style="margin: 15px 0; color: var(--gray-color); font-size: 0.8rem;">NEBO</div>
+            <button class="btn btn-outline" style="width: 100%;" onclick="loginAnonymous()"><i class="fas fa-user-secret"></i> Pokračovat Anonymně</button>
+        </div>
+    </div>
+
+    <nav>
+        <div class="logo" onclick="switchTab('view-dashboard')">
+            <div class="logo-hexagon">T</div>
+            Teacher Control
+        </div>
+        
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <div class="user-badge" id="nav-user-badge" style="display: none;">
+                <i class="fas fa-user-circle" style="color: var(--primary-color); font-size: 1.2rem;"></i>
+                <span id="display-username">Načítání...</span>
+                <button onclick="logout()" title="Odhlásit se" style="background: none; border: none; color: var(--gray-color); cursor: pointer; margin-left: 8px; transition: color 0.3s;" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--gray-color)'">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+            <div class="hamburger" onclick="toggleMenu()">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+
+        <ul class="nav-links" id="navLinks">
+            <li><a data-target="view-dashboard" class="active" onclick="switchTab('view-dashboard')"><i class="fas fa-home"></i> Nástěnka</a></li>
+            <li><a data-target="view-rating" onclick="switchTab('view-rating')"><i class="fas fa-star"></i> Hodnocení</a></li>
+            <li><a data-target="view-chat" onclick="switchTab('view-chat')"><i class="fas fa-comments"></i> Drbárna</a></li>
+            <li><a data-target="view-voting" onclick="switchTab('view-voting')"><i class="fas fa-trophy"></i> Hlasování</a></li>
+            <li><a data-target="view-rules" onclick="switchTab('view-rules')"><i class="fas fa-gavel"></i> Pravidla</a></li>
+        </ul>
+    </nav>
+
+    <main>
+        <div id="view-dashboard" class="view-section active">
+            <div class="page-header">
+                <h1><i class="fas fa-chart-pie" style="color: var(--primary-color);"></i> Přehled (SPŠ Trutnov)</h1>
+                <p style="color: var(--gray-color);">Vítej v anonymním systému pro hodnocení výuky.</p>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Karta: Žebříček -->
+                <div class="card clickable-card" onclick="switchTab('view-rating')">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-list-ol" style="color: var(--primary-color);"></i> Top Učitelé</h2>
+                    </div>
+                    <div class="teacher-list">
+                        <div class="teacher-item" style="border:none; padding: 0.5rem 0;">
+                            <div class="teacher-info">
+                                <div class="teacher-avatar" style="width: 40px; height: 40px;">1</div>
+                                <div><div class="teacher-name">Mgr. Pavel Bárta</div></div>
+                            </div>
+                            <div class="rating-stars"><i class="fas fa-star"></i> 4.8</div>
+                        </div>
+                        <div class="teacher-item" style="border:none; padding: 0.5rem 0;">
+                            <div class="teacher-info">
+                                <div class="teacher-avatar" style="width: 40px; height: 40px;">2</div>
+                                <div><div class="teacher-name">Mgr. Šárka Fibikarová</div></div>
+                            </div>
+                            <div class="rating-stars"><i class="fas fa-star"></i> 4.5</div>
+                        </div>
+                        <div class="teacher-item" style="border:none; padding: 0.5rem 0;">
+                            <div class="teacher-info">
+                                <div class="teacher-avatar" style="width: 40px; height: 40px;">3</div>
+                                <div><div class="teacher-name">Ing. Bronislav Gazda</div></div>
+                            </div>
+                            <div class="rating-stars"><i class="fas fa-star"></i> 4.2</div>
+                        </div>
+                    </div>
+                    <div class="card-action">Otevřít kompletní žebříček <i class="fas fa-arrow-right"></i></div>
+                </div>
+
+                <!-- Karta: Drbárna -->
+                <div class="card clickable-card" onclick="switchTab('view-chat')">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-comment-dots" style="color: var(--primary-color);"></i> Drbárna - Živě</h2>
+                        <span style="background: rgba(229,0,0,0.2); color: var(--primary-color); padding: 2px 8px; border-radius: 10px; font-size: 0.8rem; font-weight: bold;">+3 nové zprávy</span>
+                    </div>
+                    <div style="background: var(--bg-color); padding: 10px; border-radius: 8px; font-style: italic; color: var(--gray-color); margin-bottom: 10px;">
+                        "Zítra se píše z odborných, bacha na to!" - Anonym
+                    </div>
+                    <div style="background: var(--bg-color); padding: 10px; border-radius: 8px; font-style: italic; color: var(--gray-color);">
+                        "Dneska má Gazda dobrou náladu." - Anonym 2
+                    </div>
+                    <div class="card-action">Vstoupit do chatu <i class="fas fa-arrow-right"></i></div>
+                </div>
+
+                <!-- Karta: Hlasování -->
+                <div class="card clickable-card" onclick="switchTab('view-voting')">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-vote-yea" style="color: var(--primary-color);"></i> Půlroční Hlasování</h2>
+                    </div>
+                    <div style="text-align: center; padding: 1rem 0;">
+                        <i class="fas fa-calendar-check" style="font-size: 3rem; color: var(--gray-color); margin-bottom: 1rem;"></i>
+                        <h3 style="color: var(--title-color);">Zimní semestr je otevřen!</h3>
+                        <p style="color: var(--gray-color); font-size: 0.9rem;">Rozhodni o nejlepším výkladu, nejférovějším známkování a dalších kategoriích.</p>
+                    </div>
+                    <div class="card-action">Odevzdat své hlasy <i class="fas fa-arrow-right"></i></div>
+                </div>
+                
+                <!-- Karta: Rychlé Widgety (Náladový metr) -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-smile-beam" style="color: var(--primary-color);"></i> Náladový Metr</h2>
+                    </div>
+                    <p style="font-size: 0.85rem; color: var(--gray-color); margin-bottom: 10px;">Aktuální stav v kabinetech (klikni pro změnu):</p>
+                    <select style="width: 100%; margin-bottom: 15px;">
+                        <option value="">-- Zvolte učitele --</option>
+                    </select>
+                    <div style="display: flex; justify-content: space-between; font-size: 2.5rem; background: var(--bg-color); padding: 10px; border-radius: 10px;">
+                        <span style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.3">😡</span>
+                        <span style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.3">😐</span>
+                        <span style="cursor: pointer; opacity: 1; filter: drop-shadow(0 0 10px yellow);">🙂</span>
+                        <span style="cursor: pointer; opacity: 0.3; transition: 0.2s;" onmouseover="this.style.opacity=1" onmouseout="this.style.opacity=0.3">😄</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-rating" class="view-section">
+            <div class="page-header">
+                <h1><i class="fas fa-star" style="color: var(--primary-color);"></i> Hodnocení & Recenze</h1>
+                <p style="color: var(--gray-color);">Kompletní žebříček pedagogů SPŠ Trutnov a možnost napsat anonymní recenzi.</p>
+            </div>
+            
+            <div class="dashboard-grid" style="grid-template-columns: 1fr 1fr;">
+                <!-- Levý panel: Seznam -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Celkové pořadí</h2>
+                        <input type="text" id="teacher-search" placeholder="Hledat učitele..." style="padding: 6px 12px; width: 150px;" onkeyup="filterTeachers()">
+                    </div>
+                    <div class="teacher-list" id="full-teacher-list">
+                        <!-- Učitelé budou načteni dynamicky -->
+                    </div>
+                </div>
+
+                <!-- Pravý panel: Formulář -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title"><i class="fas fa-pen" style="color: var(--primary-color);"></i> Napsat Recenzi</h2>
+                    </div>
+                    <form onsubmit="submitReview(event)">
+                        <div class="form-group">
+                            <label>Vyber učitele:</label>
+                            <select required>
+                                <option value="">-- Zvolte učitele --</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Hvězdičkové hodnocení:</label>
+                            <div class="star-rating-input">
+                                <input type="radio" id="s5" name="rate" value="5"><label for="s5"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="s4" name="rate" value="4"><label for="s4"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="s3" name="rate" value="3"><label for="s3"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="s2" name="rate" value="2"><label for="s2"><i class="fas fa-star"></i></label>
+                                <input type="radio" id="s1" name="rate" value="1" required><label for="s1"><i class="fas fa-star"></i></label>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Slovní zhodnocení (Pozitiva / Negativa):</label>
+                            <textarea placeholder="Buďte objektivní a slušní. Jak hodnotíte přístup, styl výuky, zkoušení?" required></textarea>
+                        </div>
+
+                        <button type="submit" class="btn" style="width: 100%;"><i class="fas fa-paper-plane"></i> Odeslat anonymně</button>
+                    </form>
+                    
+                    <!-- Upozornění po odeslání (Skryté) -->
+                    <div id="reviewSuccess" style="display:none; margin-top: 15px; padding: 15px; background: rgba(0, 255, 0, 0.1); border-left: 4px solid #00ff00; border-radius: 4px;">
+                        <strong>Úspěch!</strong> Recenze byla zaznamenána do systému. Děkujeme.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-chat" class="view-section">
+            <div class="page-header">
+                <h1><i class="fas fa-comments" style="color: var(--primary-color);"></i> Drbárna</h1>
+                <p style="color: var(--gray-color);">Anonymní chatovací místnosti pro studenty. Posílej text nebo memes.</p>
+            </div>
+            
+            <div class="chat-app">
+                <div class="chat-sidebar">
+                    <h3 style="color: var(--title-color); padding: 10px; font-size: 1rem; text-transform: uppercase; letter-spacing: 1px;">Místnosti</h3>
+                    <div class="chat-channel active"><i class="fas fa-hashtag"></i> general (všeobecné)</div>
+                    <div class="chat-channel"><i class="fas fa-hashtag"></i> testy-a-ukoly</div>
+                    <div class="chat-channel"><i class="fas fa-image"></i> meme-zóna</div>
+                    
+                    <div style="margin-top: auto; padding: 10px; border-top: 1px solid var(--border-color);">
+                        <p id="chat-identity-display" style="font-size: 0.8rem; color: var(--gray-color); text-align: center;">Tvá identita: <strong>Anonymní</strong></p>
+                    </div>
+                </div>
+                
+                <div class="chat-main">
+                    <div class="chat-header">
+                        # general
+                    </div>
+                    <div class="chat-messages" id="mainChatArea">
+                        <div class="message">
+                            <div class="message-author">Anonym #42</div>
+                            Kdo se učil na zítřejší odborný předměty? 💀
+                        </div>
+                        <div class="message">
+                            <div class="message-author">Anonym #18</div>
+                            Já se na to vykašlal, prý bude jen zkoušet u tabule.
+                        </div>
+                        <div class="message" style="background: transparent; border: none; padding: 0;">
+                            <div class="message-author">Meme Lord</div>
+                            <img src="https://placehold.co/300x200/121212/e50000?text=Když+otevře+třídnici\n+a+jede+podle+data" alt="Meme" style="border-radius: 12px; border: 1px solid var(--border-color); max-width: 100%;">
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <button class="icon-btn" title="Přidat Meme"><i class="fas fa-image"></i></button>
+                        <input type="text" id="chatInputMessage" placeholder="Napiš zprávu do #general..." onkeypress="handleChatEnter(event)">
+                        <button class="icon-btn" style="color: var(--primary-color);" onclick="sendChatMessage()"><i class="fas fa-paper-plane"></i></button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="view-voting" class="view-section">
+            <div class="page-header">
+                <h1><i class="fas fa-trophy" style="color: var(--primary-color);"></i> Hlasování: Zimní Semestr</h1>
+                <p style="color: var(--gray-color);">Vyberte vítěze v následujících kategoriích. Každý má pouze 1 hlas na kategorii!</p>
+            </div>
+            
+            <form onsubmit="submitVotes(event)">
+                <div class="voting-grid">
+                    <div class="voting-category">
+                        <h3><i class="fas fa-chalkboard-teacher"></i> Nejlepší výklad látky</h3>
+                        <p style="font-size: 0.85rem; color: var(--gray-color); margin-bottom: 10px;">Kdo dokáže látku vysvětlit tak, že ji pochopí každý?</p>
+                        <select style="width: 100%;" required>
+                            <option value="">-- Zvolte učitele --</option>
+                        </select>
+                    </div>
+                    
+                    <div class="voting-category">
+                        <h3><i class="fas fa-balance-scale"></i> Nejférovější známkování</h3>
+                        <p style="font-size: 0.85rem; color: var(--gray-color); margin-bottom: 10px;">Kdo dává známky přesně podle toho, co umíte?</p>
+                        <select style="width: 100%;" required>
+                            <option value="">-- Zvolte učitele --</option>
+                        </select>
+                    </div>
+                    
+                    <div class="voting-category">
+                        <h3><i class="fas fa-theater-masks"></i> Nejlepší hlášky</h3>
+                        <p style="font-size: 0.85rem; color: var(--gray-color); margin-bottom: 10px;">S kým je v hodině největší sranda?</p>
+                        <select style="width: 100%;" required>
+                            <option value="">-- Zvolte učitele --</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button type="submit" class="btn" style="font-size: 1.2rem; padding: 15px 40px;"><i class="fas fa-check-circle"></i> Odeslat všechny hlasy</button>
+                    <div id="voteSuccess" style="display:none; margin-top: 15px; color: #00ff00; font-weight: bold;">Hlasy byly úspěšně uloženy!</div>
+                </div>
+            </form>
+        </div>
+
+        <div id="view-rules" class="view-section">
+            <div class="page-header text-center" style="text-align: center;">
+                <div class="logo-hexagon" style="margin: 0 auto 15px auto; transform: scale(1.5);">T</div>
+                <h1>Podmínky Používání portálu</h1>
+            </div>
+            
+            <div class="rules-content">
+                <p style="text-align: center; color: var(--gray-color); font-size: 1.1rem;">
+                    Aby projekt <strong>Teacher Control</strong> fungoval správně a smysluplně, všichni uživatelé se zavazují dodržovat 4 základní pilíře.
+                </p>
+                
+                <ul class="rules-list">
+                    <li>
+                        <h3>1. Slušně</h3>
+                        <p style="color: var(--gray-color);">Žádné vulgární výrazy, nadávky nebo osobní útoky. Pokud učitele hodnotíš špatně, napiš <strong>proč</strong> (např. "rychlý výklad", "nespravedlivé testy"), nikoliv urážky.</p>
+                    </li>
+                    <li>
+                        <h3>2. Spořádaně</h3>
+                        <p style="color: var(--gray-color);">Nespamuj drbárnu, neodesílej stejné recenze vícekrát. Systém je vytvořen pro přehlednost, nezapleveluj ho.</p>
+                    </li>
+                    <li>
+                        <h3>3. Úcta</h3>
+                        <p style="color: var(--gray-color);">Pamatuj, že na druhé straně je člověk. Cílem je konstruktivní kritika, ne kyberšikana. Učitelé se snaží dělat svou práci. Respektujeme obě strany.</p>
+                    </li>
+                    <li>
+                        <h3>4. Anonymně</h3>
+                        <p style="color: var(--gray-color);">Chráníme tvou identitu. Do recenzí ani do drbárny nepiš svá skutečná jména, ani jména spolužáků. Všechna data jsou ukládána bez osobních identifikátorů.</p>
+                    </li>
+                </ul>
+                
+                <div style="text-align: center;">
+                    <button class="btn" onclick="switchTab('view-dashboard')"><i class="fas fa-check"></i> Přečteno a souhlasím, zpět na nástěnku</button>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Teacher Control | Vytvořili: Synáč, Hanák, Žák</p>
+        <p style="font-size: 0.8rem; margin-top: 5px; opacity: 0.5;">Projekt zaměřený na hodnocení učitelů. Všechna data slouží k interním účelům SPŠ Trutnov.</p>
+    </footer>
+
+    <script>
+        // Funkce pro mobilní menu
+        function toggleMenu() {
+            document.getElementById('navLinks').classList.toggle('show');
+        }
+
+        // SPA Logika: Přepínání záložek
+        function switchTab(targetId) {
+            const sections = document.querySelectorAll('.view-section');
+            sections.forEach(sec => sec.classList.remove('active'));
+            
+            const target = document.getElementById(targetId);
+            if (target) {
+                target.classList.add('active');
+            }
+
+            const navLinks = document.querySelectorAll('.nav-links a');
+            navLinks.forEach(link => link.classList.remove('active'));
+            
+            const activeNav = document.querySelector(`.nav-links a[data-target="${targetId}"]`);
+            if (activeNav) {
+                activeNav.classList.add('active');
+            }
+
+            document.getElementById('navLinks').classList.remove('show');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function submitReview(e) {
+            e.preventDefault();
+            const successDiv = document.getElementById('reviewSuccess');
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+                e.target.reset();
+            }, 3000);
+        }
+
+        function submitVotes(e) {
+            e.preventDefault();
+            const successDiv = document.getElementById('voteSuccess');
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+                switchTab('view-dashboard');
+            }, 2500);
+        }
+
+        let currentUser = "Anonymní";
+
+        function sendChatMessage() {
+            const input = document.getElementById('chatInputMessage');
+            const message = input.value.trim();
+            
+            if (message) {
+                const chatArea = document.getElementById('mainChatArea');
+                const msgDiv = document.createElement('div');
+                msgDiv.className = 'message own';
+                msgDiv.innerHTML = `
+                    <div class="message-author" style="color: var(--primary-color);">${currentUser}</div>
+                    ${message}
+                `;
+                chatArea.appendChild(msgDiv);
+                input.value = '';
+                chatArea.scrollTop = chatArea.scrollHeight;
+            }
+        }
+
+        function handleChatEnter(e) {
+            if (e.key === 'Enter') {
+                sendChatMessage();
+            }
+        }
+
+        // Kompletní databáze učitelů SPŠ Trutnov (generováno automaticky)
+        const teachersData = [
+            { name: "Mgr. Pavel Bárta", subject: "Odborné předměty", score: 4.8 },
+            { name: "Mgr. Iva Jílková", subject: "Teoretické vyučování", score: 4.7 },
+            { name: "Arnošt Jäger", subject: "Zástupce ředitele pro odborný výcvik", score: 4.6 },
+            { name: "Mgr. Šárka Fibikarová", subject: "Zástupkyně ředitele H618", score: 4.5 },
+            { name: "Mgr. Jakub Lattenberg", subject: "Zástupce pro teor. vyučování", score: 4.5 },
+            { name: "Tomáš Hobzík", subject: "Odborný výcvik", score: 4.4 },
+            { name: "Bc. Jiří Veselý", subject: "Vedoucí odloučeného pracoviště", score: 4.4 },
+            { name: "Luděk Dušek", subject: "Odborné předměty", score: 4.3 },
+            { name: "Ing. Jakub Klázar", subject: "Teoretické vyučování", score: 4.3 },
+            { name: "Ing. Bronislav Gazda", subject: "Zástupce ředitele H59", score: 4.2 },
+            { name: "Ing. Milan Fink", subject: "Odborné předměty", score: 4.2 },
+            { name: "Mgr. Jan Matějec", subject: "Teoretické vyučování", score: 4.2 },
+            { name: "Ing. Jaroslav Beran", subject: "Odborné předměty", score: 4.1 },
+            { name: "Ing. Simona Jindová", subject: "Teoretické vyučování", score: 4.1 },
+            { name: "Ing. Ladislav Řezníček", subject: "Odborné předměty", score: 4.1 },
+            { name: "Oldřich Beneš", subject: "Odborný výcvik", score: 4.0 },
+            { name: "Mgr. Martin Kádrle", subject: "Teoretické vyučování", score: 4.0 },
+            { name: "Ing. Vladimír Beránek", subject: "Odborné předměty", score: 3.9 },
+            { name: "Mgr. Jaroslav Kabrhel", subject: "Teoretické vyučování", score: 3.9 },
+            { name: "Václav Klázar", subject: "Odborný výcvik", score: 3.9 },
+            { name: "Mgr. Lenka Horáková", subject: "Teoretické vyučování", score: 3.8 },
+            { name: "Ing. Jaroslav Havel", subject: "Odborný výcvik", score: 3.8 },
+            { name: "Josef Morávek", subject: "Vedoucí odborného výcviku", score: 3.8 },
+            { name: "Martin Fišer", subject: "Odborný výcvik", score: 3.7 },
+            { name: "Milan Jandera", subject: "Odborný výcvik", score: 3.6 },
+            { name: "Jan Kafka", subject: "Odborný výcvik", score: 3.5 },
+            { name: "Ing. Horst Anders", subject: "Odborné předměty", score: 3.1 }
+        ];
+
+        function getStarsHtml(score) {
+            let html = '';
+            for(let i=1; i<=5; i++) {
+                if (score >= i) html += '<i class="fas fa-star"></i>';
+                else if (score >= i - 0.5) html += '<i class="fas fa-star-half-alt"></i>';
+                else html += '<i class="far fa-star"></i>';
+            }
+            return html;
+        }
+
+        // Vykreslení seznamu učitelů (podporuje filtrování)
+        function renderTeacherList(teachersToRender) {
+            const listContainer = document.getElementById('full-teacher-list');
+            if (!listContainer) return;
+            
+            listContainer.innerHTML = '';
+            teachersToRender.forEach((t) => {
+                // Skutečné pořadí (index z hlavní array + 1)
+                const trueRank = teachersData.indexOf(t) + 1;
+                listContainer.innerHTML += `
+                    <div class="teacher-item">
+                        <div class="teacher-info">
+                            <div class="teacher-avatar">${trueRank}</div>
+                            <div>
+                                <div class="teacher-name">${t.name}</div>
+                                <div class="teacher-subject">${t.subject}</div>
+                            </div>
+                        </div>
+                        <div class="rating-stars">
+                            ${getStarsHtml(t.score)}
+                            <span class="rating-score">${t.score.toFixed(1)}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            if(teachersToRender.length === 0) {
+                listContainer.innerHTML = '<div style="padding: 20px; text-align: center; color: var(--gray-color);">Nikdo takový tu zřejmě neučí.</div>';
+            }
+        }
+
+        // Filtrování podle jména / předmětu
+        function filterTeachers() {
+            const query = document.getElementById('teacher-search').value.toLowerCase();
+            const filtered = teachersData.filter(t => 
+                t.name.toLowerCase().includes(query) || 
+                t.subject.toLowerCase().includes(query)
+            );
+            renderTeacherList(filtered);
+        }
+
+        // Inicializace dynamického obsahu (vyplní žebříček i všechny výběrové seznamy)
+        function initTeachers() {
+            renderTeacherList(teachersData);
+
+            // Vyplnění všech <select> elementů v aplikaci
+            const selects = document.querySelectorAll('select');
+            const sortedTeachers = [...teachersData].sort((a,b) => a.name.localeCompare(b.name, 'cs'));
+            
+            selects.forEach(select => {
+                const firstOption = select.querySelector('option[value=""]');
+                select.innerHTML = '';
+                if (firstOption) select.appendChild(firstOption);
+                
+                sortedTeachers.forEach(t => {
+                    const opt = document.createElement('option');
+                    opt.value = t.name;
+                    opt.textContent = t.name;
+                    select.appendChild(opt);
+                });
+            });
+        }
+
+        window.onload = () => {
+            initTeachers(); // Zavolá se při startu a načte všechna data
+            setTimeout(() => {
+                document.getElementById('loading-screen').classList.add('hidden');
+            }, 1500);
+        };
+
+        function loginCustom() {
+            const input = document.getElementById('username-input');
+            const name = input.value.trim();
+            
+            if (name) {
+                currentUser = name;
+                finishLogin();
+            } else {
+                input.style.borderColor = 'var(--primary-color)';
+                input.style.boxShadow = '0 0 10px rgba(229, 0, 0, 0.5)';
+                setTimeout(() => {
+                    input.style.borderColor = 'var(--border-color)';
+                    input.style.boxShadow = 'none';
+                }, 1000);
+            }
+        }
+
+        function loginAnonymous() {
+            const randomId = Math.floor(Math.random() * 9000) + 1000;
+            currentUser = `Anonym #${randomId}`;
+            finishLogin();
+        }
+
+        function finishLogin() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            const userBadge = document.getElementById('nav-user-badge');
+            userBadge.style.display = 'flex';
+            document.getElementById('display-username').textContent = currentUser;
+            document.getElementById('chat-identity-display').innerHTML = `Tvá identita: <strong style="color: var(--title-color);">${currentUser}</strong>`;
+        }
+
+        function logout() {
+            currentUser = "Anonymní";
+            document.getElementById('nav-user-badge').style.display = 'none';
+            document.getElementById('username-input').value = '';
+            switchTab('view-dashboard');
+            document.getElementById('auth-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
